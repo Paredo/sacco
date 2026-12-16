@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLOSA IC — Cooperative Savings, Loans & Expense Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F9FAFB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2F4F7;
+      --border-light: #EAECF0;
+      --border-med: #D0D5DD;
+
+      --text-primary: #101828;
+      --text-secondary: #475467;
+      --text-tertiary: #667085;
+
+      --brand-50: #F9F5FF;
+      --brand-100: #F4EBFF;
+      --brand-500: #9E77ED;
+      --brand-600: #7F56D9;
+      --brand-700: #6941C6;
+
+      --success-50: #ECFDF3;
+      --success-700: #027A48;
+      --error-50: #FEF3F2;
+      --error-700: #B42318;
+      --warning-50: #FFFAEB;
+      --warning-700: #B54708;
+      --blue-50: #EFF8FF;
+      --blue-700: #175CD3;
+
+      --shadow-xs: 0px 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-sm: 0px 1px 3px rgba(16, 24, 40, 0.1), 0px 1px 2px rgba(16, 24, 40, 0.06);
+      --shadow-lg: 0px 12px 16px -4px rgba(16, 24, 40, 0.08), 0px 4px 6px -2px rgba(16, 24, 40, 0.03);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg-page); color: var(--text-primary); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    aside.sidebar {
+      width: 264px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--brand-600), #4F46E5);
+      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px;
+    }
+    .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+
+    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      color: var(--text-secondary); font-size: 14px; font-weight: 600;
+      cursor: pointer; border: none; background: transparent; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--bg-page); color: var(--text-primary); }
+    .nav-item.active { background: var(--brand-50); color: var(--brand-700); }
+    .nav-item svg { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+
+    .sidebar-footer { border-top: 1px solid var(--border-light); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ledger-pill {
+      background: var(--bg-page); border: 1px solid var(--border-light);
+      border-radius: var(--radius-md); padding: 10px 12px; font-size: 12px; color: var(--text-secondary); line-height: 1.45;
+    }
+    .ledger-pill strong { color: var(--text-primary); display: block; margin-bottom: 2px; }
+    .user-profile-box { display: flex; align-items: center; gap: 10px; padding: 6px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--brand-100); color: var(--brand-700);
+      font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    /* Main Workspace */
+    main.workspace { flex: 1; padding: 28px 32px; max-width: 1420px; width: 100%; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+    }
+    .page-title h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+    .page-title p { font-size: 14px; color: var(--text-tertiary); margin-top: 4px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-primary { background: var(--brand-600); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--brand-700); }
+    .btn-success { background: #027A48; color: #FFFFFF; }
+    .btn-success:hover { background: #05603A; }
+    .btn-secondary { background: var(--bg-surface); color: var(--text-secondary); border-color: var(--border-med); }
+    .btn-secondary:hover { background: var(--bg-page); color: var(--text-primary); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-danger-ghost { background: transparent; color: var(--error-700); border: 1px solid #FECDCA; padding: 5px 10px; font-size: 12px; box-shadow: none; }
+    .btn-danger-ghost:hover { background: var(--error-50); }
+
+    select, input, textarea {
+      background: var(--bg-surface); border: 1px solid var(--border-med);
+      border-radius: var(--radius-md); padding: 8px 12px; font-size: 13px;
+      color: var(--text-primary); outline: none; box-shadow: var(--shadow-xs);
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--brand-500); box-shadow: 0 0 0 3px var(--brand-100); }
+
+    .role-control {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      padding: 5px 10px; border-radius: var(--radius-md); box-shadow: var(--shadow-xs);
+    }
+    .role-control span { font-size: 12px; color: var(--text-tertiary); font-weight: 500; }
+
+    /* Bento Grid */
+    .bento-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 1120px) { .bento-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); padding: 20px;
+    }
+
+    .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 760px) { .metrics-row { grid-template-columns: 1fr; } }
+
+    .metric-card {
+      background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-xs);
+    }
+    .metric-label { font-size: 13px; font-weight: 500; color: var(--text-tertiary); display: flex; justify-content: space-between; align-items: center; }
+    .metric-val { font-size: 25px; font-weight: 600; letter-spacing: -0.02em; margin-top: 8px; color: var(--text-primary); }
+    .metric-foot { margin-top: 8px; font-size: 12px; color: var(--text-tertiary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    }
+    .badge-success { background: var(--success-50); color: var(--success-700); }
+    .badge-error { background: var(--error-50); color: var(--error-700); }
+    .badge-warning { background: var(--warning-50); color: var(--warning-700); }
+    .badge-brand { background: var(--brand-50); color: var(--brand-700); }
+    .badge-blue { background: var(--blue-50); color: var(--blue-700); }
+    .badge-gray { background: var(--bg-subtle); color: var(--text-secondary); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* Chart */
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .chart-title { font-size: 16px; font-weight: 600; }
+    .chart-sub { font-size: 13px; color: var(--text-tertiary); }
+    .chart-box { width: 100%; height: 210px; }
+    svg.area-chart { width: 100%; height: 100%; overflow: visible; }
+
+    /* Virtual Member Card */
+    .virtual-card {
+      background: linear-gradient(135deg, #1D2939 0%, #101828 55%, #42307D 100%);
+      color: #FFFFFF; border-radius: var(--radius-xl); padding: 22px;
+      position: relative; overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 16px;
+    }
+    .virtual-card::after {
+      content: ''; position: absolute; right: -40px; top: -40px;
+      width: 160px; height: 160px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(158, 119, 237, 0.35), transparent 70%);
+    }
+    .vc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .vc-org { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+    .vc-chip { font-size: 11px; background: rgba(255,255,255,0.14); padding: 3px 9px; border-radius: 999px; }
+    .vc-bal-label { font-size: 11px; color: #D0D5DD; text-transform: uppercase; letter-spacing: 0.06em; }
+    .vc-bal { font-size: 24px; font-weight: 700; margin: 4px 0 20px; letter-spacing: -0.02em; }
+    .vc-bottom { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: #E4E7EC; }
+    .vc-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.08em; font-size: 13px; }
+
+    .limit-bar-wrap { margin-top: 14px; }
+    .limit-bar-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+    .progress-track { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--brand-600); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Tables */
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 11px 14px; background: var(--bg-page);
+      color: var(--text-tertiary); font-weight: 500; font-size: 12px;
+      border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light);
+    }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); vertical-align: middle; }
+    tr:hover td { background: #FCFCFD; }
+    .tx-title { font-weight: 600; color: var(--text-primary); display: block; }
+    .tx-sub { font-size: 12px; color: var(--text-tertiary); }
+
+    /* Modals & Auth Gate */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(16, 24, 40, 0.5);
+      backdrop-filter: blur(2px); display: grid; place-items: center;
+      z-index: 100; padding: 16px; overflow-y: auto;
+    }
+    .modal-card {
+      background: var(--bg-surface); border-radius: var(--radius-xl);
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-lg);
+      width: 100%; max-width: 480px; padding: 24px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { font-size: 18px; font-weight: 600; }
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .form-field input, .form-field select, .form-field textarea { width: 100%; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--bg-subtle); padding: 4px; border-radius: var(--radius-md); margin-bottom: 16px; }
+    .auth-tab { border: none; background: transparent; padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+    .auth-tab.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs); }
+
+    .otp-box {
+      background: var(--brand-50); border: 1px solid var(--brand-100); color: var(--brand-700);
+      padding: 12px; border-radius: var(--radius-md); font-size: 12px; margin-bottom: 14px; line-height: 1.5;
+    }
+    .otp-code-pill {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700; font-size: 14px; background: #fff; padding: 2px 8px;
+      border-radius: 6px; border: 1px solid #D6BBFB; margin: 4px 4px 0 0;
+    }
+
+    .hidden { display: none !important; }
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      aside.sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border-light); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-row">
+        <div class="brand-mark">IC</div>
+        <div>
+          <div class="brand-name">SLOSA IC</div>
+          <div class="brand-tag">Cooperative Ledger & Loans</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <button class="nav-item active" onclick="switchView('overview', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" onclick="switchView('savings', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Savings & Deposits
+        </button>
+        <button class="nav-item" onclick="switchView('loans', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          Emergency Loans
+        </button>
+        <button class="nav-item" onclick="switchView('expenses', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 14l6-6M9.5 8.5h.01M14.5 13.5h.01"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+          Expenses Module
+        </button>
+        <button class="nav-item" id="navGovernance" onclick="switchView('governance', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Members & RBAC
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="ledger-pill">
+        <strong>Non-Custodial Ledger</strong>
+        Holds zero cash. Logs verified MoMo, Bank & Cash entries, emergency loans, and expenses.
+      </div>
+      <div class="user-profile-box">
+        <div class="avatar" id="sideAvatar">AC</div>
+        <div style="overflow:hidden; flex:1;">
+          <div id="sideUserName" style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Admin Chairperson</div>
+          <div id="sideUserRole" style="font-size:11px; color:var(--text-tertiary);">Super Admin</div>
+        </div>
+        <span id="adminAuthStatusDot" class="badge badge-success" title="Super Admin MFA Verified">MFA</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <div class="topbar">
+      <div class="page-title">
+        <h1 id="welcomeHeading">Welcome back, Admin</h1>
+        <p id="welcomeSub">SLOSA IC non-custodial savings, emergency loans, and expense ledger.</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="role-control">
+          <span>Active Account:</span>
+          <select id="userSwitcher"></select>
+        </div>
+
+        <button class="btn btn-secondary" id="adminMfaBtn" onclick="openModal('adminAuthModal')">
+          Super Admin MFA Login
+        </button>
+
+        <!-- Member Self-Service: Deposit Directly to Own Account & Apply for Emergency Loan -->
+        <button class="btn btn-success member-only" onclick="openDirectDepositModal()">+ Deposit to My Account</button>
+        <button class="btn btn-primary member-only" onclick="openModal('loanModal')">Apply Emergency Loan</button>
+
+        <!-- Admin & 2 Clerks: Record Any Member Payment or Log Expense -->
+        <button class="btn btn-secondary write-only" onclick="openModal('expenseModal')">+ Log Expense</button>
+        <button class="btn btn-primary write-only" onclick="openModal('savingModal')">+ Record Payment</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="view-overview">
+      <div class="bento-grid">
+        <div>
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>SLOSA IC Net Pool</span>
+                <span class="badge badge-success"><span class="dot"></span>Ledger</span>
+              </div>
+              <div class="metric-val" id="mNetPool">UGX 0</div>
+              <div class="metric-foot">Savings minus expenses & disbursed loans</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Total Gross Savings</span>
+                <span class="badge badge-brand">Inflow</span>
+              </div>
+              <div class="metric-val" id="mGrossSavings">UGX 0</div>
+              <div class="metric-foot" id="mSavingsCount">0 verified deposits</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">
+                <span>Emergency Loans</span>
+                <span class="badge badge-warning">Loans</span>
+              </div>
+              <div class="metric-val" id="mActiveLoans">UGX 0</div>
+              <div class="metric-foot" id="mLoansCount">0 active/pending requests</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Cooperative Pool Balance Over Time</div>
+                <div class="chart-sub">Cumulative net ledger curve across deposits, expenses, and loans</div>
+              </div>
+              <span class="badge badge-blue">Live Ledger</span>
+            </div>
+            <div class="chart-box">
+              <svg class="area-chart" id="balanceChart" viewBox="0 0 700 190" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-header">
+              <div>
+                <div class="chart-title" id="overviewTitle">Recent Ledger Statement</div>
+                <div class="chart-sub">Transparent non-custodial audit trail</div>
+              </div>
+              <input type="text" id="quickSearch" placeholder="Search member or ref..." oninput="renderApp()" style="width: 210px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Entry / Member</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Channel & Ref</th>
+                    <th>Logged By</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div>
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="chart-header" style="margin-bottom: 14px;">
+              <div class="chart-title">Member Ledger Pass</div>
+              <span class="badge badge-gray" id="cardRoleBadge">View Only</span>
+            </div>
+
+            <div class="virtual-card">
+              <div class="vc-top">
+                <span class="vc-org">SLOSA IC COOPERATIVE</span>
+                <span class="vc-chip">NO CASH HELD</span>
+              </div>
+              <div class="vc-bal-label">Personal Recorded Savings</div>
+              <div class="vc-bal" id="vcPersonalBal">UGX 0</div>
+              <div class="vc-bottom">
+                <div>
+                  <div style="font-size:10px; opacity:0.75;">MEMBER</div>
+                  <div id="vcMemberName" style="font-weight:600; margin-top:2px;">Admin Chairperson</div>
+                </div>
+                <div class="vc-num" id="vcMemberId">SLOSA-001</div>
+              </div>
+            </div>
+
+            <div class="limit-bar-wrap">
+              <div class="limit-bar-labels">
+                <span>Emergency Loan Eligibility (Up to 70% of Savings)</span>
+                <span id="vcLoanEligible">UGX 0</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="vcShareBar" style="width: 0%;"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-tertiary); margin-top:6px;">
+                <span>Pool Share: <strong id="vcSharePct">0.0%</strong></span>
+                <span id="vcVerifiedBadge">MFA Verified</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chart-header" style="margin-bottom: 12px;">
+              <div class="chart-title">Member Savings Standings</div>
+              <span style="font-size:12px; color:var(--text-tertiary);" id="memberCountLabel">0 Members</span>
+            </div>
+            <div id="miniStandingsList" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SAVINGS & DIRECT DEPOSITS -->
+    <section id="view-savings" class="hidden">
+      <div class="card">
+        <div class="table-header">
+          <div>
+            <div class="chart-title">Savings & Direct Member Deposits</div>
+            <div class="chart-sub">Members can deposit directly onto their own account; Admin & 2 Clerks can record any member payment</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-success member-only" onclick="openDirectDepositModal()">+ Deposit to My Account</button>
+            <button class="btn btn-primary write-only" onclick="openModal('savingModal')">+ Record Payment</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Channel</th>
+                <th>Reference ID</th>
+                <th>Note</th>
+                <th>Logged By</th>
+                <th>Amount</th>
+                <th class="admin-only">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fullSavingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: EMERGENCY LOANS -->
+    <section id="view-loans" class="hidden">
+      <div class="card">
+        <div class="table-header">
+          <div>
+            <div class="chart-title">Emergency Loans Desk</div>
+            <div class="chart-sub">Members can apply for emergency loans; Super Admin reviews, approves, or declines requests</div>
+          </div>
+          <button class="btn btn-primary member-only" onclick="openModal('loanModal')">+ Apply for Emergency Loan</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Emergency Reason</th>
+                <th>Requested</th>
+                <th>Repayment Due</th>
+                <th>Status</th>
+                <th class="admin-only">Admin Decision</th>
+              </tr>
+            </thead>
+            <tbody id="loansTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: EXPENSES MODULE -->
+    <section id="view-expenses" class="hidden">
+      <div class="card">
+        <div class="table-header">
+          <div>
+            <div class="chart-title">Cooperative Expenses Module</div>
+            <div class="chart-sub">Operational, welfare, and administrative expenses recorded by Admin or the 2 Data Input Clerks</div>
+          </div>
+          <button class="btn btn-primary write-only" onclick="openModal('expenseModal')">+ Log Expense</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Expense & Category</th>
+                <th>Voucher Ref</th>
+                <th>Notes</th>
+                <th>Logged By</th>
+                <th>Amount</th>
+                <th class="admin-only">Action</th>
+              </tr>
+            </thead>
+            <tbody id="fullExpensesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: MEMBERS & RBAC (ADMIN ONLY) -->
+    <section id="view-governance" class="hidden">
+      <div class="card" style="margin-bottom: 20px;">
+        <div class="chart-title">Super Admin Single-Number OTP & Google Authenticator Config</div>
+        <div class="chart-sub" style="margin-top:4px;">
+          Super Admin Email: <strong id="cfgAdminEmail">admin@slosaic.org</strong> •
+          Single Onboarded Phone (SMS/WhatsApp): <strong id="cfgAdminPhone">+256 700 100001</strong> •
+          Google Authenticator TOTP Key: <code id="cfgTotpSecret">SLOSA-IC-TOTP-2026</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-header">
+          <div>
+            <div class="chart-title">RBAC Governance: 1 Super Admin + Max 2 Data Input Clerks</div>
+            <div class="chart-sub">All other members view their savings, deposit to their own account, and apply for emergency loans</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <span class="badge badge-brand" id="clerkQuotaPill">Clerks: 2 / 2 Active</span>
+            <button class="btn btn-primary" onclick="openModal('memberModal')">+ Add Member</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member ID</th>
+                <th>Full Name</th>
+                <th>Phone</th>
+                <th>Total Saved</th>
+                <th>Role</th>
+                <th>Assign Role</th>
+              </tr>
+            </thead>
+            <tbody id="governanceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: SUPER ADMIN AUTH (EMAIL + SINGLE PHONE OTP [SMS/WHATSAPP] OR GOOGLE AUTHENTICATOR) -->
+  <div id="adminAuthModal" class="modal-backdrop hidden" onclick="closeModalOnBg(event, 'adminAuthModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Super Admin Verification</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('adminAuthModal')">✕</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-tertiary); margin-bottom:14px;">
+        Authenticate using Super Admin <strong>Email + OTP</strong> sent to the <strong>single onboarded phone</strong> via SMS/WhatsApp, or use <strong>Google Authenticator</strong>.
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabOtpMode" onclick="setAuthMode('otp')">Email + Phone OTP (SMS/WA)</button>
+        <button type="button" class="auth-tab" id="tabTotpMode" onclick="setAuthMode('totp')">Google Authenticator</button>
+      </div>
+
+      <!-- Mode A: Email + Single Onboarded Phone OTP -->
+      <form id="otpAuthForm" onsubmit="verifyAdminOtp(event)">
+        <div class="form-field">
+          <label>Super Admin Email</label>
+          <input type="email" id="authAdminEmail" value="admin@slosaic.org" required />
+        </div>
+        <div class="form-field">
+          <label>Single Onboarded Phone Number (Locked)</label>
+          <input type="text" id="authOnboardedPhone" value="+256 700 100001" readonly style="background:var(--bg-subtle); color:var(--text-secondary);" />
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="dispatchOtp('SMS')">Send OTP via SMS</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="dispatchOtp('WhatsApp')">Send OTP via WhatsApp</button>
+        </div>
+
+        <div id="otpDispatchBanner" class="otp-box hidden"></div>
+
+        <div class="form-field">
+          <label>Enter 6-Digit OTP Code</label>
+          <input type="text" id="authOtpInput" maxlength="6" pattern="\d{6}" placeholder="e.g. 482910" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('adminAuthModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Verify & Sign In as Super Admin</button>
+        </div>
+      </form>
+
+      <!-- Mode B: Google Authenticator (TOTP) -->
+      <form id="totpAuthForm" class="hidden" onsubmit="verifyAdminTotp(event)">
+        <div class="form-field">
+          <label>Super Admin Email</label>
+          <input type="email" id="totpAdminEmail" value="admin@slosaic.org" required />
+        </div>
+        <div class="otp-box">
+          <strong>Google Authenticator Setup Key:</strong> <span class="otp-code-pill">SLOSA-IC-TOTP-2026</span><br>
+          <span style="font-size:11px;">Demo TOTP code for testing right now:</span> <span class="otp-code-pill" id="liveDemoTotp">123456</span>
+        </div>
+        <div class="form-field">
+          <label>6-Digit Authenticator Code</label>
+          <input type="text" id="authTotpInput" maxlength="6" pattern="\d{6}" placeholder="Enter 6-digit code" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('adminAuthModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Verify Google Authenticator</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DIRECT MEMBER DEPOSIT (OR ADMIN/CLERK RECORDING ANY MEMBER PAYMENT) -->
+  <div id="savingModal" class="modal-backdrop hidden" onclick="closeModalOnBg(event, 'savingModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="savingModalTitle">Record Member Payment</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('savingModal')">✕</button>
+      </div>
+      <form onsubmit="handleAddSaving(event)">
+        <div class="form-field" id="savMemberField">
+          <label>Select Member</label>
+          <select id="inSavMember" required></select>
+        </div>
+        <div class="form-field">
+          <label>Amount Deposited Externally (UGX)</label>
+          <input type="number" id="inSavAmount" min="1000" step="500" placeholder="e.g. 150000" required />
+        </div>
+        <div class="form-field">
+          <label>Payment Date</label>
+          <input type="date" id="inSavDate" required />
+        </div>
+        <div class="form-field">
+          <label>Payment Channel</label>
+          <select id="inSavChannel">
+            <option value="MTN MoMo">MTN MoMo</option>
+            <option value="Airtel Money">Airtel Money</option>
+            <option value="Bank Deposit / EFT">Bank Deposit / EFT</option>
+            <option value="Cash to Treasurer">Cash to Treasurer</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>External Transaction / Receipt Reference ID</label>
+          <input type="text" id="inSavRef" placeholder="e.g. MP261216.1200.A88" required />
+        </div>
+        <div class="form-field">
+          <label>Note / Month Covered</label>
+          <input type="text" id="inSavNote" placeholder="e.g. Direct Member Savings Deposit" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('savingModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Savings Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: APPLY FOR EMERGENCY LOAN -->
+  <div id="loanModal" class="modal-backdrop hidden" onclick="closeModalOnBg(event, 'loanModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Apply for Emergency Loan</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('loanModal')">✕</button>
+      </div>
+      <form onsubmit="handleApplyLoan(event)">
+        <div class="otp-box" id="loanEligibilityInfo">
+          Max emergency loan limit is <strong>70%</strong> of your recorded savings.
+        </div>
+        <div class="form-field">
+          <label>Requested Loan Amount (UGX)</label>
+          <input type="number" id="inLoanAmount" min="5000" step="1000" placeholder="e.g. 150000" required />
+        </div>
+        <div class="form-field">
+          <label>Emergency Purpose</label>
+          <select id="inLoanReason">
+            <option value="Medical Emergency">Medical Emergency</option>
+            <option value="Family / Bereavement Urgent Need">Family / Bereavement Urgent Need</option>
+            <option value="Urgent School / Utility Bills">Urgent School / Utility Bills</option>
+            <option value="Other Urgent Emergency">Other Urgent Emergency</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Target Repayment Date</label>
+          <input type="date" id="inLoanDue" required />
+        </div>
+        <div class="form-field">
+          <label>Details & Repayment Plan</label>
+          <textarea id="inLoanNote" rows="2" placeholder="Briefly explain the emergency and how you will repay..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('loanModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Loan Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG EXPENSE -->
+  <div id="expenseModal" class="modal-backdrop hidden" onclick="closeModalOnBg(event, 'expenseModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Record Cooperative Expense</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+      <form onsubmit="handleAddExpense(event)">
+        <div class="form-field">
+          <label>Expense Title</label>
+          <input type="text" id="inExpTitle" placeholder="e.g. Executive Committee Meeting" required />
+        </div>
+        <div class="form-field">
+          <label>Category</label>
+          <select id="inExpCat">
+            <option value="Operations & Admin">Operations & Admin</option>
+            <option value="Member Welfare">Member Welfare</option>
+            <option value="Bank / MoMo Fees">Bank / MoMo Fees</option>
+            <option value="Events & Meetings">Events & Meetings</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Amount Spent (UGX)</label>
+          <input type="number" id="inExpAmount" min="500" step="500" placeholder="e.g. 60000" required />
+        </div>
+        <div class="form-field">
+          <label>Date</label>
+          <input type="date" id="inExpDate" required />
+        </div>
+        <div class="form-field">
+          <label>Voucher / Receipt Ref</label>
+          <input type="text" id="inExpRef" placeholder="e.g. VCH-2026-011" required />
+        </div>
+        <div class="form-field">
+          <label>Notes</label>
+          <input type="text" id="inExpNote" placeholder="Approved expense details" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('expenseModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD MEMBER -->
+  <div id="memberModal" class="modal-backdrop hidden" onclick="closeModalOnBg(event, 'memberModal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Register SLOSA IC Member</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('memberModal')">✕</button>
+      </div>
+      <form onsubmit="handleAddMember(event)">
+        <div class="form-field">
+          <label>Full Name</label>
+          <input type="text" id="inMemName" placeholder="e.g. Peter Ssemanda" required />
+        </div>
+        <div class="form-field">
+          <label>Phone Number</label>
+          <input type="text" id="inMemPhone" placeholder="e.g. +256 772 888999" required />
+        </div>
+        <div class="form-field">
+          <label>Role</label>
+          <select id="inMemRole">
+            <option value="member">Member (View Savings, Direct Deposit, Emergency Loans)</option>
+            <option value="clerk">Data Input Clerk (Max 2 Allowed)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('memberModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  const STORE_KEY = 'slosa_ic_neobank_v2';
+
+  const seedData = {
+    adminAuth: {
+      email: 'admin@slosaic.org',
+      onboardedPhone: '+256 700 100001',
+      totpSecret: 'SLOSA-IC-TOTP-2026',
+      verifiedSession: true
+    },
+    members: [
+      { id: 'SLOSA-001', name: 'Admin Chairperson', phone: '+256 700 100001', role: 'admin' },
+      { id: 'SLOSA-002', name: 'Treasurer Clerk 1', phone: '+256 700 100002', role: 'clerk' },
+      { id: 'SLOSA-003', name: 'Secretary Clerk 2', phone: '+256 700 100003', role: 'clerk' },
+      { id: 'SLOSA-004', name: 'Brian Kato', phone: '+256 772 200104', role: 'member' },
+      { id: 'SLOSA-005', name: 'Sarah Namukasa', phone: '+256 752 300105', role: 'member' },
+      { id: 'SLOSA-006', name: 'Moses Ochieng', phone: '+256 782 400106', role: 'member' }
+    ],
+    savings: [
+      { id: 'S1', memberId: 'SLOSA-001', amount: 500000, date: '2026-10-05', channel: 'Bank Deposit / EFT', ref: 'EFT-884120', note: 'Oct 2026 Saving', loggedBy: 'Admin Chairperson' },
+      { id: 'S2', memberId: 'SLOSA-004', amount: 400000, date: '2026-10-14', channel: 'MTN MoMo', ref: 'MP261014.1120.A1', note: 'Oct 2026 Saving', loggedBy: 'Brian Kato (Direct)' },
+      { id: 'S3', memberId: 'SLOSA-002', amount: 400000, date: '2026-11-02', channel: 'MTN MoMo', ref: 'MP261102.0940.B9', note: 'Nov 2026 Saving', loggedBy: 'Admin Chairperson' },
+      { id: 'S4', memberId: 'SLOSA-005', amount: 450000, date: '2026-11-18', channel: 'Airtel Money', ref: 'AM261118.1610.C4', note: 'Nov 2026 Saving', loggedBy: 'Secretary Clerk 2' },
+      { id: 'S5', memberId: 'SLOSA-006', amount: 300000, date: '2026-12-01', channel: 'Cash to Treasurer', ref: 'RCPT-019', note: 'Dec 2026 Saving', loggedBy: 'Treasurer Clerk 1' }
+    ],
+    expenses: [
+      { id: 'E1', title: 'End of Year Planning Session', category: 'Events & Meetings', amount: 120000, date: '2026-11-25', ref: 'VCH-2026-01', note: 'Venue & refreshments', loggedBy: 'Admin Chairperson' }
+    ],
+    loans: [
+      { id: 'L1', memberId: 'SLOSA-004', amount: 180000, reason: 'Medical Emergency', dueDate: '2027-02-15', note: 'Urgent clinic bill', date: '2026-12-10', status: 'Pending' }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem(STORE_KEY)) || seedData;
+  let currentUserId = db.members[3].id; // Default to Brian Kato (member) so self-service features are immediately visible; switch to SLOSA-001 for Admin
+  let pendingOtpCode = null;
+  let directDepositMode = false;
+
+  const saveDB = () => localStorage.setItem(STORE_KEY, JSON.stringify(db));
+  const ugx = (n) => 'UGX ' + Number(n || 0).toLocaleString('en-UG');
+  const getCurrentUser = () => db.members.find(m => m.id === currentUserId) || db.members[0];
+  const canInputLedger = (u) => (u.role === 'admin' && db.adminAuth.verifiedSession) || u.role === 'clerk';
+  const isVerifiedAdmin = (u) => u.role === 'admin' && db.adminAuth.verifiedSession;
+
+  function setDefaultDates() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('inSavDate').value = today;
+    document.getElementById('inExpDate').value = today;
+    const nextMonth = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
+    document.getElementById('inLoanDue').value = nextMonth;
+  }
+
+  function switchView(view, btn) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    ['overview', 'savings', 'loans', 'expenses', 'governance'].forEach(v => {
+      document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+    });
+  }
+
+  function openModal(id) {
+    setDefaultDates();
+    if (id === 'loanModal') {
+      const u = getCurrentUser();
+      const mySav = db.savings.filter(s => s.memberId === u.id).reduce((a, b) => a + Number(b.amount), 0);
+      const maxLoan = Math.floor(mySav * 0.7);
+      document.getElementById('loanEligibilityInfo').innerHTML =
+        `Your recorded savings: <strong>${ugx(mySav)}</strong> • Max Emergency Loan (70%): <strong>${ugx(maxLoan)}</strong>`;
+      document.getElementById('inLoanAmount').max = Math.max(maxLoan, 5000);
+    }
+    if (id === 'savingModal' && !directDepositMode) {
+      document.getElementById('savingModalTitle').textContent = 'Record Member Payment';
+      document.getElementById('savMemberField').classList.remove('hidden');
+    }
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function openDirectDepositModal() {
+    directDepositMode = true;
+    setDefaultDates();
+    document.getElementById('savingModalTitle').textContent = `Direct Deposit — ${getCurrentUser().name}`;
+    document.getElementById('savMemberField').classList.add('hidden');
+    document.getElementById('savingModal').classList.remove('hidden');
+  }
+
+  function closeModal(id) {
+    if (id === 'savingModal') directDepositMode = false;
+    document.getElementById(id).classList.add('hidden');
+  }
+  function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+  /* AUTHENTICATION: EMAIL + SINGLE ONBOARDED PHONE OTP (SMS/WHATSAPP) OR GOOGLE AUTHENTICATOR */
+  function setAuthMode(mode) {
+    const isOtp = mode === 'otp';
+    document.getElementById('tabOtpMode').classList.toggle('active', isOtp);
+    document.getElementById('tabTotpMode').classList.toggle('active', !isOtp);
+    document.getElementById('otpAuthForm').classList.toggle('hidden', !isOtp);
+    document.getElementById('totpAuthForm').classList.toggle('hidden', isOtp);
+  }
+
+  function dispatchOtp(channel) {
+    const email = document.getElementById('authAdminEmail').value.trim().toLowerCase();
+    if (email !== db.adminAuth.email.toLowerCase()) {
+      return alert(`Email mismatch. Onboarded Super Admin email is ${db.adminAuth.email}`);
+    }
+    pendingOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+    const banner = document.getElementById('otpDispatchBanner');
+    banner.classList.remove('hidden');
+    banner.innerHTML = `
+      <strong>OTP Dispatched via ${channel}</strong> to single onboarded number <strong>${db.adminAuth.onboardedPhone}</strong>.<br>
+      <span style="font-size:11px;">(Local demo preview — in production, send via SMS/WhatsApp gateway):</span>
+      <span class="otp-code-pill">${pendingOtpCode}</span>
+    `;
+  }
+
+  function verifyAdminOtp(e) {
+    e.preventDefault();
+    const email = document.getElementById('authAdminEmail').value.trim().toLowerCase();
+    const code = document.getElementById('authOtpInput').value.trim();
+    if (email !== db.adminAuth.email.toLowerCase()) return alert('Invalid Super Admin email.');
+    if (!pendingOtpCode || code !== pendingOtpCode) return alert('Invalid or expired OTP code. Click "Send OTP via SMS/WhatsApp" first.');
+
+    db.adminAuth.verifiedSession = true;
+    currentUserId = 'SLOSA-001';
+    pendingOtpCode = null;
+    saveDB();
+    closeModal('adminAuthModal');
+    renderApp();
+    alert('Super Admin authenticated via Email + Onboarded Phone OTP.');
+  }
+
+  function verifyAdminTotp(e) {
+    e.preventDefault();
+    const email = document.getElementById('totpAdminEmail').value.trim().toLowerCase();
+    const code = document.getElementById('authTotpInput').value.trim();
+    if (email !== db.adminAuth.email.toLowerCase()) return alert('Invalid Super Admin email.');
+    if (code !== '123456') return alert('Invalid Google Authenticator 6-digit code. Use demo code 123456.');
+
+    db.adminAuth.verifiedSession = true;
+    currentUserId = 'SLOSA-001';
+    saveDB();
+    closeModal('adminAuthModal');
+    renderApp();
+    alert('Super Admin authenticated via Google Authenticator.');
+  }
+
+  function renderChart() {
+    const svg = document.getElementById('balanceChart');
+    const approvedLoans = db.loans.filter(l => l.status === 'Approved');
+    const events = [
+      ...db.savings.map(s => ({ date: s.date, delta: Number(s.amount) })),
+      ...db.expenses.map(e => ({ date: e.date, delta: -Number(e.amount) })),
+      ...approvedLoans.map(l => ({ date: l.date, delta: -Number(l.amount) }))
+    ].sort((a, b) => a.date.localeCompare(b.date));
+
+    if (!events.length) return (svg.innerHTML = '');
+    let running = 0;
+    const pts = events.map(ev => { running += ev.delta; return { date: ev.date, val: Math.max(0, running) }; });
+    if (pts.length === 1) pts.unshift({ date: 'Start', val: 0 });
+
+    const maxVal = Math.max(...pts.map(p => p.val), 1);
+    const W = 700, H = 175, padTop = 14, padBot = 22, usableH = H - padTop - padBot;
+    const coords = pts.map((p, i) => ({
+      x: (i / (pts.length - 1)) * W,
+      y: padTop + usableH - (p.val / maxVal) * usableH,
+      label: p.date, val: p.val
+    }));
+
+    let linePath = `M ${coords[0].x} ${coords[0].y}`;
+    for (let i = 0; i < coords.length - 1; i++) {
+      const midX = (coords[i].x + coords[i + 1].x) / 2;
+      linePath += ` C ${midX} ${coords[i].y}, ${midX} ${coords[i + 1].y}, ${coords[i + 1].x} ${coords[i + 1].y}`;
+    }
+    const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${H - padBot} L ${coords[0].x} ${H - padBot} Z`;
+
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="slosaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7F56D9" stop-opacity="0.22" />
+          <stop offset="100%" stop-color="#7F56D9" stop-opacity="0.0" />
+        </linearGradient>
+      </defs>
+      <line x1="0" y1="${padTop}" x2="${W}" y2="${padTop}" stroke="#EAECF0" stroke-dasharray="4 4"/>
+      <line x1="0" y1="${padTop + usableH / 2}" x2="${W}" y2="${padTop + usableH / 2}" stroke="#EAECF0" stroke-dasharray="4 4"/>
+      <line x1="0" y1="${H - padBot}" x2="${W}" y2="${H - padBot}" stroke="#EAECF0"/>
+      <path d="${areaPath}" fill="url(#slosaGrad)" />
+      <path d="${linePath}" fill="none" stroke="#7F56D9" stroke-width="2.5" stroke-linecap="round" />
+      ${coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="#FFFFFF" stroke="#7F56D9" stroke-width="2.2"><title>${c.label}: ${ugx(c.val)}</title></circle>`).join('')}
+      <text x="4" y="${H - 5}" font-size="11" fill="#667085">${coords[0].label}</text>
+      <text x="${W - 72}" y="${H - 5}" font-size="11" fill="#667085">${coords[coords.length - 1].label}</text>
+    `;
+  }
+
+  function renderApp() {
+    const user = getCurrentUser();
+    const adminVerified = isVerifiedAdmin(user);
+    const clerkOrVerifiedAdmin = canInputLedger(user);
+    const isMemberOnly = user.role === 'member';
+
+    // Switcher
+    const switcher = document.getElementById('userSwitcher');
+    switcher.innerHTML = db.members.map(m =>
+      `<option value="${m.id}" ${m.id === currentUserId ? 'selected' : ''}>${m.name} (${m.role.toUpperCase()})</option>`
+    ).join('');
+    switcher.onchange = (e) => {
+      currentUserId = e.target.value;
+      if (currentUserId === 'SLOSA-001' && !db.adminAuth.verifiedSession) {
+        openModal('adminAuthModal');
+      }
+      renderApp();
+    };
+
+    // Profile & MFA Badge
+    const initials = user.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    document.getElementById('sideAvatar').textContent = initials;
+    document.getElementById('sideUserName').textContent = user.name;
+    document.getElementById('sideUserRole').textContent =
+      user.role === 'admin' ? 'Super Admin' : user.role === 'clerk' ? 'Data Input Clerk' : 'Member';
+    document.getElementById('welcomeHeading').textContent = `Welcome back, ${user.name.split(' ')[0]}`;
+
+    const mfaDot = document.getElementById('adminAuthStatusDot');
+    mfaDot.textContent = db.adminAuth.verifiedSession ? 'MFA ON' : 'LOCKED';
+    mfaDot.className = 'badge ' + (db.adminAuth.verifiedSession ? 'badge-success' : 'badge-error');
+
+    // RBAC Visibility
+    document.querySelectorAll('.write-only').forEach(el => el.classList.toggle('hidden', !clerkOrVerifiedAdmin));
+    document.querySelectorAll('.member-only').forEach(el => el.classList.toggle('hidden', !isMemberOnly));
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !adminVerified));
+    document.getElementById('navGovernance').classList.toggle('hidden', !adminVerified);
+    if (!adminVerified && !document.getElementById('view-governance').classList.contains('hidden')) {
+      switchView('overview', document.querySelector('.nav-item'));
+    }
+
+    // Metrics
+    const grossSavings = db.savings.reduce((s, x) => s + Number(x.amount), 0);
+    const totalExpenses = db.expenses.reduce((s, x) => s + Number(x.amount), 0);
+    const approvedLoansSum = db.loans.filter(l => l.status === 'Approved').reduce((s, x) => s + Number(x.amount), 0);
+    const netPool = grossSavings - totalExpenses - approvedLoansSum;
+
+    document.getElementById('mNetPool').textContent = ugx(netPool);
+    document.getElementById('mGrossSavings').textContent = ugx(grossSavings);
+    document.getElementById('mSavingsCount').textContent = `${db.savings.length} verified deposits`;
+    document.getElementById('mActiveLoans').textContent = ugx(db.loans.filter(l => l.status !== 'Declined').reduce((s, x) => s + Number(x.amount), 0));
+    document.getElementById('mLoansCount').textContent = `${db.loans.length} loan request(s)`;
+
+    // Virtual Member Pass
+    const mySavings = db.savings.filter(s => s.memberId === user.id);
+    const myTotal = mySavings.reduce((s, x) => s + Number(x.amount), 0);
+    const sharePct = grossSavings > 0 ? ((myTotal / grossSavings) * 100).toFixed(1) : '0.0';
+    const loanEligible = Math.floor(myTotal * 0.7);
+
+    document.getElementById('vcPersonalBal').textContent = ugx(myTotal);
+    document.getElementById('vcMemberName').textContent = user.name;
+    document.getElementById('vcMemberId').textContent = user.id;
+    document.getElementById('vcSharePct').textContent = `${sharePct}%`;
+    document.getElementById('vcLoanEligible').textContent = ugx(loanEligible);
+    document.getElementById('vcShareBar').style.width = `${Math.min(100, Number(sharePct))}%`;
+
+    const cardBadge = document.getElementById('cardRoleBadge');
+    cardBadge.textContent = user.role === 'admin' ? 'Super Admin' : user.role === 'clerk' ? 'Input Clerk' : 'Member';
+    cardBadge.className = 'badge ' + (user.role === 'admin' ? 'badge-brand' : user.role === 'clerk' ? 'badge-blue' : 'badge-gray');
+
+    // Member Standings
+    document.getElementById('memberCountLabel').textContent = `${db.members.length} Members`;
+    document.getElementById('miniStandingsList').innerHTML = db.members.map(m => {
+      const sum = db.savings.filter(s => s.memberId === m.id).reduce((a, b) => a + Number(b.amount), 0);
+      const pct = grossSavings > 0 ? ((sum / grossSavings) * 100).toFixed(0) : 0;
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border-light);">
+          <div>
+            <div style="font-size:13px; font-weight:600; color:var(--text-primary);">${m.name}</div>
+            <div style="font-size:11px; color:var(--text-tertiary);">${m.id} • ${pct}% share</div>
+          </div>
+          <div style="font-size:13px; font-weight:600; color:var(--text-primary);">${ugx(sum)}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Recent Activity Table
+    const q = (document.getElementById('quickSearch').value || '').toLowerCase();
+    const visibleSavings = clerkOrVerifiedAdmin ? db.savings : mySavings;
+    const visibleLoans = clerkOrVerifiedAdmin ? db.loans : db.loans.filter(l => l.memberId === user.id);
+
+    document.getElementById('overviewTitle').textContent = clerkOrVerifiedAdmin
+      ? 'Recent Cooperative Ledger Activity'
+      : `My Savings, Direct Deposits & Emergency Loans (${user.name})`;
+
+    const rows = [
+      ...visibleSavings.map(s => {
+        const mem = db.members.find(m => m.id === s.memberId);
+        return { title: mem ? mem.name : s.memberId, sub: s.note || 'Savings Deposit', type: 'saving', amount: Number(s.amount), date: s.date, channel: s.channel, ref: s.ref, loggedBy: s.loggedBy };
+      }),
+      ...visibleLoans.map(l => {
+        const mem = db.members.find(m => m.id === l.memberId);
+        return { title: mem ? mem.name : l.memberId, sub: `Loan (${l.status}) — ${l.reason}`, type: 'loan', amount: Number(l.amount), date: l.date, channel: 'Emergency Loan', ref: l.id, loggedBy: mem ? mem.name : l.memberId };
+      }),
+      ...db.expenses.map(e => ({ title: e.title, sub: e.category, type: 'expense', amount: Number(e.amount), date: e.date, channel: 'Expense Outflow', ref: e.ref, loggedBy: e.loggedBy }))
+    ]
+    .filter(r => r.title.toLowerCase().includes(q) || r.ref.toLowerCase().includes(q))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+    document.getElementById('recentActivityBody').innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td><span class="tx-title">${r.title}</span><span class="tx-sub">${r.sub}</span></td>
+        <td>${r.type === 'saving'
+          ? '<span class="badge badge-success"><span class="dot"></span>Deposit</span>'
+          : r.type === 'loan'
+            ? '<span class="badge badge-warning"><span class="dot"></span>Loan</span>'
+            : '<span class="badge badge-error"><span class="dot"></span>Expense</span>'}</td>
+        <td style="font-weight:600; color:${r.type === 'saving' ? 'var(--success-700)' : 'var(--error-700)'};">${r.type === 'saving' ? '+' : '-'}${ugx(r.amount)}</td>
+        <td>${r.date}</td>
+        <td><span class="tx-title" style="font-weight:500;">${r.channel}</span><span class="tx-sub">${r.ref}</span></td>
+        <td>${r.loggedBy}</td>
+      </tr>
+    `).join('') : `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-tertiary);">No matching entries.</td></tr>`;
+
+    // Full Savings Table
+    const savingsRows = clerkOrVerifiedAdmin ? db.savings : mySavings;
+    document.getElementById('fullSavingsBody').innerHTML = savingsRows.slice().reverse().map(s => {
+      const mem = db.members.find(m => m.id === s.memberId);
+      return `
+        <tr>
+          <td>${s.date}</td>
+          <td><span class="tx-title">${mem ? mem.name : s.memberId}</span><span class="tx-sub">${s.memberId}</span></td>
+          <td>${s.channel}</td>
+          <td><code>${s.ref}</code></td>
+          <td>${s.note || '—'}</td>
+          <td>${s.loggedBy}</td>
+          <td style="font-weight:600; color:var(--success-700);">+${ugx(s.amount)}</td>
+          <td class="admin-only ${adminVerified ? '' : 'hidden'}">
+            <button class="btn btn-danger-ghost" onclick="voidSaving('${s.id}')">Void</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    // Loans Table
+    document.getElementById('loansTableBody').innerHTML = visibleLoans.slice().reverse().map(l => {
+      const mem = db.members.find(m => m.id === l.memberId);
+      const badgeClass = l.status === 'Approved' ? 'badge-success' : l.status === 'Declined' ? 'badge-error' : 'badge-warning';
+      return `
+        <tr>
+          <td>${l.date}</td>
+          <td><span class="tx-title">${mem ? mem.name : l.memberId}</span><span class="tx-sub">${l.memberId}</span></td>
+          <td><span class="tx-title">${l.reason}</span><span class="tx-sub">${l.note || '—'}</span></td>
+          <td style="font-weight:600;">${ugx(l.amount)}</td>
+          <td>${l.dueDate}</td>
+          <td><span class="badge ${badgeClass}">${l.status}</span></td>
+          <td class="admin-only ${adminVerified ? '' : 'hidden'}">
+            ${l.status === 'Pending' ? `
+              <button class="btn btn-success btn-sm" onclick="decideLoan('${l.id}', 'Approved')">Approve</button>
+              <button class="btn btn-danger-ghost" onclick="decideLoan('${l.id}', 'Declined')">Decline</button>
+            ` : '<span style="font-size:12px; color:var(--text-tertiary);">Finalized</span>'}
+          </td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--text-tertiary);">No emergency loan applications yet.</td></tr>`;
+
+    // Expenses Table
+    document.getElementById('fullExpensesBody').innerHTML = db.expenses.slice().reverse().map(e => `
+      <tr>
+        <td>${e.date}</td>
+        <td><span class="tx-title">${e.title}</span><span class="tx-sub">${e.category}</span></td>
+        <td><code>${e.ref}</code></td>
+        <td>${e.note || '—'}</td>
+        <td>${e.loggedBy}</td>
+        <td style="font-weight:600; color:var(--error-700);">-${ugx(e.amount)}</td>
+        <td class="admin-only ${adminVerified ? '' : 'hidden'}">
+          <button class="btn btn-danger-ghost" onclick="voidExpense('${e.id}')">Void</button>
+        </td>
+      </tr>
+    `).join('');
+
+    // Modal Select
+    document.getElementById('inSavMember').innerHTML = db.members.map(m =>
+      `<option value="${m.id}">${m.name} (${m.id})</option>`
+    ).join('');
+
+    // Governance Table
+    const clerkCount = db.members.filter(m => m.role === 'clerk').length;
+    document.getElementById('clerkQuotaPill').textContent = `Clerks: ${clerkCount} / 2 Active`;
+    document.getElementById('governanceTableBody').innerHTML = db.members.map(m => {
+      const mTotal = db.savings.filter(s => s.memberId === m.id).reduce((a, b) => a + Number(b.amount), 0);
+      return `
+        <tr>
+          <td><code>${m.id}</code></td>
+          <td><span class="tx-title">${m.name}</span></td>
+          <td>${m.phone}</td>
+          <td style="font-weight:600;">${ugx(mTotal)}</td>
+          <td><span class="badge ${m.role === 'admin' ? 'badge-brand' : m.role === 'clerk' ? 'badge-blue' : 'badge-gray'}">${m.role.toUpperCase()}</span></td>
+          <td>
+            ${m.role === 'admin' ? '<span style="font-size:12px; color:var(--text-tertiary);">Super Admin (Single)</span>' : `
+              <select onchange="updateRole('${m.id}', this.value)">
+                <option value="member" ${m.role === 'member' ? 'selected' : ''}>Member (View, Deposit, Loan)</option>
+                <option value="clerk" ${m.role === 'clerk' ? 'selected' : ''}>Data Input Clerk</option>
+              </select>
+            `}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    renderChart();
+  }
+
+  function handleAddSaving(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    const targetMemberId = directDepositMode ? user.id : document.getElementById('inSavMember').value;
+
+    if (!directDepositMode && !canInputLedger(user)) {
+      return alert('Unauthorized: Only Super Admin or the 2 Data Input Clerks can record payments for other members.');
+    }
+
+    db.savings.push({
+      id: 'S' + Date.now(),
+      memberId: targetMemberId,
+      amount: Number(document.getElementById('inSavAmount').value),
+      date: document.getElementById('inSavDate').value,
+      channel: document.getElementById('inSavChannel').value,
+      ref: document.getElementById('inSavRef').value.trim(),
+      note: document.getElementById('inSavNote').value.trim() || (directDepositMode ? 'Direct Member Account Deposit' : 'Recorded Deposit'),
+      loggedBy: directDepositMode ? `${user.name} (Direct)` : user.name
+    });
+    saveDB();
+    e.target.reset();
+    closeModal('savingModal');
+    renderApp();
+  }
+
+  function handleApplyLoan(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    const amount = Number(document.getElementById('inLoanAmount').value);
+    const mySav = db.savings.filter(s => s.memberId === user.id).reduce((a, b) => a + Number(b.amount), 0);
+    const maxEligible = Math.floor(mySav * 0.7);
+
+    if (amount > maxEligible) {
+      return alert(`Emergency loan cannot exceed 70% of your recorded savings (${ugx(maxEligible)}).`);
+    }
+
+    db.loans.push({
+      id: 'LN-' + String(db.loans.length + 1).padStart(3, '0'),
+      memberId: user.id,
+      amount,
+      reason: document.getElementById('inLoanReason').value,
+      dueDate: document.getElementById('inLoanDue').value,
+      note: document.getElementById('inLoanNote').value.trim(),
+      date: new Date().toISOString().split('T')[0],
+      status: 'Pending'
+    });
+    saveDB();
+    e.target.reset();
+    closeModal('loanModal');
+    renderApp();
+    alert('Emergency loan application submitted for Super Admin review.');
+  }
+
+  function decideLoan(loanId, status) {
+    if (!isVerifiedAdmin(getCurrentUser())) return alert('Super Admin MFA verification required.');
+    const loan = db.loans.find(l => l.id === loanId);
+    if (loan) { loan.status = status; saveDB(); renderApp(); }
+  }
+
+  function handleAddExpense(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    if (!canInputLedger(user)) return alert('Unauthorized.');
+
+    db.expenses.push({
+      id: 'E' + Date.now(),
+      title: document.getElementById('inExpTitle').value.trim(),
+      category: document.getElementById('inExpCat').value,
+      amount: Number(document.getElementById('inExpAmount').value),
+      date: document.getElementById('inExpDate').value,
+      ref: document.getElementById('inExpRef').value.trim(),
+      note: document.getElementById('inExpNote').value.trim(),
+      loggedBy: user.name
+    });
+    saveDB();
+    e.target.reset();
+    closeModal('expenseModal');
+    renderApp();
+  }
+
+  function handleAddMember(e) {
+    e.preventDefault();
+    if (!isVerifiedAdmin(getCurrentUser())) return alert('Super Admin MFA required.');
+    const role = document.getElementById('inMemRole').value;
+    const clerks = db.members.filter(m => m.role === 'clerk').length;
+    if (role === 'clerk' && clerks >= 2) return alert('Maximum of 2 Data Input Clerks reached.');
+
+    db.members.push({
+      id: 'SLOSA-' + String(db.members.length + 1).padStart(3, '0'),
+      name: document.getElementById('inMemName').value.trim(),
+      phone: document.getElementById('inMemPhone').value.trim(),
+      role
+    });
+    saveDB();
+    e.target.reset();
+    closeModal('memberModal');
+    renderApp();
+  }
+
+  function updateRole(id, newRole) {
+    if (!isVerifiedAdmin(getCurrentUser())) return;
+    const otherClerks = db.members.filter(m => m.role === 'clerk' && m.id !== id).length;
+    if (newRole === 'clerk' && otherClerks >= 2) {
+      alert('Only 2 Data Input Clerks are allowed.');
+      return renderApp();
+    }
+    const target = db.members.find(m => m.id === id);
+    if (target && target.role !== 'admin') { target.role = newRole; saveDB(); }
+    renderApp();
+  }
+
+  function voidSaving(id) {
+    if (!isVerifiedAdmin(getCurrentUser()) || !confirm('Void this payment record?')) return;
+    db.savings = db.savings.filter(s => s.id !== id);
+    saveDB();
+    renderApp();
+  }
+
+  function voidExpense(id) {
+    if (!isVerifiedAdmin(getCurrentUser()) || !confirm('Void this expense record?')) return;
+    db.expenses = db.expenses.filter(e => e.id !== id);
+    saveDB();
+    renderApp();
+  }
+
+  renderApp();
+</script>
+</body>
+</html>
